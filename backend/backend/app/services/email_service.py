@@ -15,9 +15,9 @@ def send_html_email(to_email: str, subject: str, html_body: str) -> None:
     message.attach(html_part)
 
     with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
-        server.ehlo()
+        server.ehlo("localhost")
         server.starttls()
-        server.ehlo()
+        server.ehlo("localhost")
         server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
         server.sendmail(
             settings.EMAIL_FROM,

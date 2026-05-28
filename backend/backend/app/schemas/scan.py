@@ -1,6 +1,7 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from datetime import datetime
 from typing import Optional, List
+import json
 
 
 class URLScanRequest(BaseModel):
@@ -76,6 +77,17 @@ class URLScanResponse(BaseModel):
     risk_level: Optional[str] = None
     html_analysis: Optional[dict] = None
     html_available: Optional[bool] = None
+
+
+    @field_validator("redirect_chain", mode="before")
+    @classmethod
+    def parse_redirect_chain(cls, v):
+        if isinstance(v, str):
+            try:
+                return json.loads(v)
+            except Exception:
+                return []
+        return v or []
 
     class Config:
         from_attributes = True
