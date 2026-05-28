@@ -224,7 +224,7 @@ export default function BlockedPage() {
 
       <div style={s.actionRow}>
         <button 
-          style={s.btnBack} 
+          style={{ ...s.btnBack, flex:1 }} 
           onClick={handleBack}
           onMouseEnter={e => e.currentTarget.style.filter = "brightness(1.12)"}
           onMouseLeave={e => e.currentTarget.style.filter = "none"}
@@ -232,7 +232,7 @@ export default function BlockedPage() {
           ← 이전 페이지로 돌아가기
         </button>
         <button 
-          style={s.btnProceed} 
+          style={{ ...s.btnProceed, flex:1 }} 
           onClick={handleProceed}
           onMouseEnter={e => { e.currentTarget.style.borderColor="#c0392b"; e.currentTarget.style.color="#c0392b"; }}
           onMouseLeave={e => { e.currentTarget.style.borderColor="#a0c8b0"; e.currentTarget.style.color="#4a7a5c"; }}
@@ -291,7 +291,7 @@ function CheckingView({ originalUrl, onBack }) {
         </div>
       </div>
 
-      <button style={{ ...s.btnProceed, maxWidth:580, width:"100%" }} onClick={onBack}>
+      <button style={{ ...s.btnProceed, maxWidth:580, width:"100%", padding:"10px 20px", fontSize:13 }} onClick={onBack}>
         ← 취소하고 이전 페이지로
       </button>
     </div>
@@ -366,8 +366,8 @@ const s = {
   riskTrack:    { height:6, background:"#a8ccb8", borderRadius:999, overflow:"hidden" },
   riskFill:     { height:"100%", borderRadius:999, background:"linear-gradient(90deg,#d08000 0%,#c0392b 60%)", boxShadow:"0 0 8px rgba(192,57,43,0.4)", transition:"width 0.8s cubic-bezier(0.16,1,0.3,1)" },
   btnReport:    { display:"flex", alignItems:"center", justifyContent:"center", gap:6, padding:"11px 24px", width:"100%", maxWidth:580, background:"rgba(74,140,106,0.15)", color:"#2e7d52", border:"1px solid rgba(74,140,106,0.4)", borderRadius:10, fontSize:13, fontWeight:600, cursor:"pointer", transition:"background 0.18s", margin:"0 auto", boxSizing:"border-box" },
-  btnBack:      { flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px 20px", background:"#c0392b", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:700, cursor:"pointer", boxShadow:"0 4px 20px rgba(192,57,43,0.25)", transition:"filter 0.18s" },
-  btnProceed:   { flex:1, display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px 20px", background:"transparent", color:"#4a7a5c", border:"1px solid #a0c8b0", borderRadius:10, fontSize:12, fontWeight:600, cursor:"pointer", transition:"border-color 0.18s,color 0.18s" },
+  btnBack:      { display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px 20px", background:"#c0392b", color:"#fff", border:"none", borderRadius:10, fontSize:14, fontWeight:700, cursor:"pointer", boxShadow:"0 4px 20px rgba(192,57,43,0.25)", transition:"filter 0.18s" },
+  btnProceed:   { display:"flex", alignItems:"center", justifyContent:"center", gap:8, padding:"14px 20px", background:"transparent", color:"#4a7a5c", border:"1px solid #a0c8b0", borderRadius:10, fontSize:12, fontWeight:600, cursor:"pointer", transition:"border-color 0.18s,color 0.18s" },
   actionRow:    { display:"flex", gap:10, width:"100%", maxWidth:580 },
   footerNote:   { fontSize:11, color:"#90baa0", textAlign:"center", lineHeight:1.6, maxWidth:420, margin:0 },
 };
