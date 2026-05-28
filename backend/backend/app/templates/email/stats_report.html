@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>SafeLink 통계 리포트</title>
+</head>
+<body style="margin:0; padding:0; background-color:#f4f6f8; font-family:Arial, sans-serif; color:#222;">
+  <div style="max-width:700px; margin:40px auto; background:#ffffff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden;">
+    
+    <div style="background:#111827; color:#ffffff; padding:24px 32px;">
+      <h1 style="margin:0; font-size:24px;">SafeLink 통계 리포트</h1>
+      <p style="margin:8px 0 0; font-size:14px; color:#d1d5db;">
+        {{ report_label }}
+      </p>
+    </div>
+
+    <div style="padding:32px;">
+      <p style="margin-top:0; font-size:16px;">
+        안녕하세요, <strong>{{ user_name }}</strong>님.
+      </p>
+      <p style="font-size:14px; line-height:1.6;">
+        아래는 SafeLink URL 검사 통계 요약입니다.
+      </p>
+
+      <div style="margin:24px 0; padding:20px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:10px;">
+        <p style="margin:0 0 12px; font-size:15px;"><strong>리포트 기간</strong></p>
+        <p style="margin:0; font-size:14px;">{{ period_text }}</p>
+      </div>
+
+      <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; margin-bottom:24px;">
+        <tr>
+          <td style="width:50%; padding:12px; border:1px solid #e5e7eb;">
+            <div style="font-size:13px; color:#6b7280;">총 검사 수</div>
+            <div style="margin-top:6px; font-size:22px; font-weight:bold;">{{ total_scans }}</div>
+          </td>
+          <td style="width:50%; padding:12px; border:1px solid #e5e7eb;">
+            <div style="font-size:13px; color:#6b7280;">피싱</div>
+            <div style="margin-top:6px; font-size:22px; font-weight:bold;">{{ phishing_count }}</div>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:12px; border:1px solid #e5e7eb;">
+            <div style="font-size:13px; color:#6b7280;">의심</div>
+            <div style="margin-top:6px; font-size:22px; font-weight:bold;">{{ suspicious_count }}</div>
+          </td>
+          <td style="padding:12px; border:1px solid #e5e7eb;">
+            <div style="font-size:13px; color:#6b7280;">안전</div>
+            <div style="margin-top:6px; font-size:22px; font-weight:bold;">{{ safe_count }}</div>
+          </td>
+        </tr>
+      </table>
+
+      <h2 style="font-size:18px; margin-bottom:12px;">최근 검사 내역</h2>
+
+      {% if recent_scans %}
+      <table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; font-size:14px;">
+        <thead>
+          <tr style="background:#f3f4f6;">
+            <th align="left" style="padding:10px; border:1px solid #e5e7eb;">시간</th>
+            <th align="left" style="padding:10px; border:1px solid #e5e7eb;">URL</th>
+            <th align="left" style="padding:10px; border:1px solid #e5e7eb;">판정</th>
+            <th align="left" style="padding:10px; border:1px solid #e5e7eb;">위험도</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for scan in recent_scans %}
+          <tr>
+            <td style="padding:10px; border:1px solid #e5e7eb;">{{ scan.created_at }}</td>
+            <td style="padding:10px; border:1px solid #e5e7eb; word-break:break-all;">{{ scan.url }}</td>
+            <td style="padding:10px; border:1px solid #e5e7eb;">{{ scan.prediction_label }}</td>
+            <td style="padding:10px; border:1px solid #e5e7eb;">{{ scan.risk_score }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="padding:16px; background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; font-size:14px;">
+        최근 검사 내역이 없습니다.
+      </div>
+      {% endif %}
+
+      <p style="margin-top:28px; font-size:12px; color:#6b7280;">
+        생성 시각: {{ generated_at }}
+      </p>
+    </div>
+  </div>
+</body>
+</html>

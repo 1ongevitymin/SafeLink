@@ -1,0 +1,41 @@
+# Logs
+logs
+*.log
+
+# Node / frontend
+node_modules/
+dist/
+frontend/node_modules/
+frontend/dist/
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+backend/__pycache__/
+
+# env
+.venv/
+.env
+.env.local
+.env.*.local
+
+# data (🔥 중요)
+data/*
+!data/README.md
+
+# ML models (루트에 있는 것만)
+/models/
+*.joblib
+
+# CSV (필요한 것만 남기고 싶으면 선택적으로)
+# *.csv   ← ❌ 삭제하거나 아래처럼 제한
+
+# test/train만 무시
+test_*.csv
+train_*.csv

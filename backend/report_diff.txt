@@ -1,0 +1,104 @@
+commit 393f88bc716900f876bb5b7500623dd60e0f749a
+Author: 1ongevitymin <tnmin461@gmail.com>
+Date:   Mon May 11 20:41:24 2026 +0900
+
+    feat: Groq 기반 AI 자연어 리포트 생성 기능 추가
+
+diff --git a/backend/app/routers/scan.py b/backend/app/routers/scan.py
+index 2374376..61c49d4 100644
+--- a/backend/app/routers/scan.py
++++ b/backend/app/routers/scan.py
+@@ -9,6 +9,7 @@ from app.schemas.scan import URLScanRequest, URLScanResponse
+ from app.services.url_normalizer import normalize_url
+ from app.services.url_analyzer import analyze_url
+ from app.services.html_analyzer import fetch_html, analyze_html
++from app.services.groq_service import generate_report
+ 
+ router = APIRouter(prefix="/scan", tags=["Scan"])
+ 
+@@ -194,4 +195,83 @@ def analyze_detail(
+         "url_analysis": url_analysis,
+         "html_available": True,
+         "html_analysis": html_result,
+-    }
+\ No newline at end of file
++    }
++
++
++@router.get("/{scan_id}/report")
++def get_ai_report(
++    scan_id: int,
++    db: Session = Depends(get_db),
++    current_user: User = Depends(get_current_user)
++):
++    """
++    자연어 AI 리포트 반환.
++    - DB에 캐싱된 리포트가 있으면 즉시 반환
++    - 없으면 Gemini API 호출 후 DB에 저장
++    """
++    scan = db.query(ScanResult).filter(
++        ScanResult.id == scan_id,
++        ScanResult.user_id == current_user.id
++    ).first()
++
++    if not scan:
++        raise HTTPException(status_code=404, detail="Scan result not found")
++
++    # 캐시 히트: 이미 생성된 리포트가 있으면 바로 반환
++    if scan.ai_report:
++        return {
++            "scan_id": scan.id,
++            "url": scan.url,
++            "report": scan.ai_report,
++            "cached": True,
++        }
++
++    # 캐시 미스: Gemini 호출
++    url_analysis = {
++        "url": scan.url,
++        "prediction_label": scan.prediction_label,
++        "safety_score": scan.safety_score,
++        "level": scan.level,
++        "final_probability": scan.final_probability,
++        "reason": scan.rule_reasons or scan.reason,
++
++        "domain_age_days": scan.domain_age_days,
++        "is_new_domain": scan.is_new_domain,
++        "whois_available": scan.whois_available,
++
++        "dns_available": scan.dns_available,
++        "has_mx": scan.has_mx,
++        "ns_count": scan.ns_count,
++
++        "ssl_available": scan.ssl_available,
++        "ssl_issuer": scan.ssl_issuer,
++        "ssl_is_expired": scan.ssl_is_expired,
++        "ssl_is_lets_encrypt": scan.ssl_is_lets_encrypt,
++        "ssl_days_until_expiry": scan.ssl_days_until_expiry,
++
++        "safe_browsing_hit": scan.safe_browsing_hit,
++        "safe_browsing_threats": scan.safe_browsing_threats,
++    }
++
++    # HTML은 재수집 (비용보다 정확도 우선)
++    html = fetch_html(scan.normalized_url)
++    html_result = analyze_html(scan.normalized_url, html) if html else None
++
++    report = generate_report(url_analysis, html_result)
++
++    if report is None:
++        raise HTTPException(
++            status_code=503,
++            detail="리포트 생성에 실패했습니다. 잠시 후 다시 시도해주세요."
++        )
++
++    # DB에 캐싱
++    scan.ai_report = report
++    db.commit()
++
++    return {
++        "scan_id": scan.id,
++        "url": scan.url,
++        "report": report,
++        "cached": False,
++    }
