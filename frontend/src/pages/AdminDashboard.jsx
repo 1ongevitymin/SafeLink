@@ -605,7 +605,7 @@ function SummarySection({ onAuthError }) {
     {
       title: "미처리 신고",
       value: pendingReportCount,
-      icon: "📩",
+      icon: "email",
       valueColor: "text-[#c57800]",
       iconBackground: "bg-[#fff0d9]",
     },
@@ -647,7 +647,7 @@ function SummarySection({ onAuthError }) {
                 <div
                   className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl text-xl ${card.iconBackground}`}
                 >
-                  {card.icon}
+                  <Icon name={card.icon} size={22} />
                 </div>
 
                 <p className="text-xs font-bold text-[#698978]">{card.title}</p>
