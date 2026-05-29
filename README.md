@@ -1,6 +1,34 @@
 ## SafeLink2026
 
-AI 기반 피싱 사이트 탐지 통합 보안 서비스
+경기대학교 2026년도 1학기 AI컴퓨터공학부심화캡스톤디자인
+<br>
+**AI 기반 피싱 사이트 탐지 서비스**
+
+<br>
+
+### 팀원
+
+**경기대학교 AI컴퓨터공학부 컴퓨터공학전공**
+<br>
+[고도영](https://github.com/rhehdud)
+<br> 
+[김민영](https://github.com/ulwozlo)
+<br> 
+[손서우](https://github.com/seowoo-1)
+
+<br>
+
+**경기대학교 AI컴퓨터공학부 인공지능전공**
+<br>
+[장수민](https://github.com/1ongevitymin) 
+<br>
+[최윤정](https://github.com/xeunc)
+
+<br>
+
+**경기대학교 AI컴퓨터공학부 SW안전보안전공**
+<br>
+[김하연](https://github.com/machkite) 
 
 <br>
 
@@ -53,8 +81,3 @@ SafeLink2026/
 - [백엔드 실행 가이드](./backend/README.md)
 - [프론트엔드 실행 가이드](./frontend/README.md)
 
-<br>
-
-### 팀원
-
-[장수민](https://github.com/1ongevitymin), [고도영](https://github.com/rhehdud), [김민영](https://github.com/ulwozlo), [김하연](https://github.com/machkite), [손서우](https://github.com/seowoo-1), [최윤정](https://github.com/xeunc)
