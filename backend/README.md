@@ -1,149 +1,183 @@
-# SafeLink AI 연동 수정 요청 README
+## SafeLink 백엔드 실행 가이드
 
+### 1단계 : 프로젝트 클론 및 브랜치 이동
 
-## 1. 목적
-=======
-이 문서는 SafeLink 프로젝트의 AI(URL 피싱 탐지) 파이프라인을 설명합니다.  
-백엔드와의 연동 구조, 현재 구현 상태, 추후 백엔드 팀이 구현해야 할 항목을 함께 정리합니다.
-
----
-
-## ⚠️ 백엔드 팀에게 (추후 구현 필요 사항)
-
-AI 자동 재학습 파이프라인(`retrain_pipeline.py`)이 구현되어 있습니다.  
-이 파이프라인이 **자동으로 실행되려면 백엔드 스케줄러에 job 등록이 필요**합니다.
-
-### 요청 사항: `backend/app/core/scheduler.py`에 재학습 job 추가
-
-```python
-import subprocess
-from apscheduler.triggers.cron import CronTrigger
-
-def trigger_retrain():
-    """매일 새벽 3시에 재학습 조건 체크 및 자동 재학습 실행"""
-    try:
-        result = subprocess.run(
-            ["python", "retrain_pipeline.py"],
-            cwd="/path/to/SafeLink",   # ← 실제 AI 코드 경로로 변경 필요
-            capture_output=True,
-            text=True,
-        )
-        print("[Retrain] stdout:", result.stdout)
-        if result.returncode != 0:
-            print("[Retrain] 오류:", result.stderr)
-    except Exception as e:
-        print(f"[Retrain] 실행 실패: {e}")
-
-# start_scheduler() 함수 안에 아래 job 추가
-scheduler.add_job(
-    trigger_retrain,
-    CronTrigger(hour=3, minute=0),   # 매일 새벽 3시 실행
-    id="daily_retrain_check_job",
-    replace_existing=True,
-)
+```bash
+git clone https://github.com/simcap2026/SafeLink2026.git
+cd SafeLink2026
+git checkout -b feature/ai-be-integration origin/feature/ai-be-integration
 ```
 
-### 재학습 트리거 조건 (retrain_pipeline.py 내부에서 자동 판단)
-- 조건 1: 마지막 학습 이후 새로 승인된 정책 URL이 **N개 이상** (기본 100개, 환경변수 `RETRAIN_MIN_SAMPLES`로 조절)
-- 조건 2: 마지막 학습 이후 **M일 이상** 경과 (기본 30일, 환경변수 `RETRAIN_MAX_DAYS`로 조절)
-- 조건 3: 어드민 수동 강제 실행 (`python retrain_pipeline.py --force`)
+<br>
 
-### 재학습 시 모델 교체 방식 (자동)
-```
-재학습 완료 → 성능 검증 (recall ≥ 0.97, AUC ≥ 0.99)
-  → 통과: models/lgbm_korea_backup/ 백업 후 models/lgbm_korea/ 자동 교체
-  → 실패: 기존 모델 유지 (롤백), retrain_history.json에 실패 기록
-```
-백엔드 재시작 없이 다음 요청부터 새 모델이 자동 반영됩니다.
+### 2단계 : 가상환경 생성 및 활성화
 
----
+`backend/` 폴더에서 실행
 
-
-SafeLink의 URL 검사 구조를 **정책 판단을 AI 파이프라인 내부에서 수행하는 방식**으로 정리하고자 합니다.
-
-즉, 운영 시 URL 검사 흐름은 아래와 같습니다.
-
-1. 백엔드가 URL 검사 요청 수신
-2. 백엔드는 AI 파이프라인 호출
-3. AI 파이프라인 내부에서 DB 정책 조회
-4. 정책 매칭 시 즉시 정책 결과 반환
-5. 정책 미매칭 시 기존 모델 분석 수행
-6. 백엔드는 WHOIS / Google Safe Browsing 결과 병합 후 최종 저장
-
----
-
-## 2. 최종 목표 구조
-
-### 백엔드 역할
-
-
-- AI 파이프라인 호출
-- WHOIS 조회
-- Google Safe Browsing 조회
-- 최종 결과 DB 저장
-=======
-| 파일 | 역할 |
-|---|---|
-| build_binary_dataset_new.py | 데이터셋 생성 |
-| preprocessing_pipeline_new.py | 전처리/피처 추출 |
-| **train_lgbm.py** | **LightGBM 모델 학습 (현재 운영 모델)** |
-| train_xgboost.py | XGBoost 모델 학습 (비교용) |
-| test_url_suite_new.py | 모델 평가(테스트 스위트) |
-| predict_url.py | 단건/배치 예측 진입점 (CSV 리스트 로직 제거, DB 정책으로 통합) |
-| **policy_provider.py** | **백엔드 DB 화이트/블랙리스트 조회 (TTL 캐시 30초)** |
-| url_risk_rules.py | URL 규칙 보정 (신뢰 호스트, 브랜드 사칭 탐지) |
-| domain_similarity.py | Levenshtein 유사 도메인 탐지 |
-| safety_score.py | Safety Score 산출 + 전체 파이프라인 통합 (run_full_pipeline) |
-| **retrain_pipeline.py** | **자동 재학습 파이프라인 (조건 체크 / 재학습 / 교체 / 롤백)** |
-| make_lists.py | 화이트/블랙리스트 CSV 생성 (개발/테스트용) |
-| quick_check.py | URL 즉시 검사기 (대화형) |
-| data/eval_urls_new.csv | 평가셋 |
-| retrain_history.json | 재학습 이력 (자동 생성) |
-
-
-### AI 역할
-
-- DB 기반 정책 조회
-- 정책 매칭 시 즉시 반환
-- 정책 미매칭 시 모델 기반 분석 수행
-
----
-
-## 3. 현재 백엔드 상태
-
-백엔드에서는 기존의 정책 선조회 로직을 제거한 상태입니다.
-
-즉, 더 이상 백엔드에서 다음 로직을 수행하지 않습니다.
-=======
-```
-[학습]
-원천 데이터 로드 (data/sources/*)
-    ↓
-정상/피싱 URL 샘플 구성 및 hard sample 반영
-    ↓
-URL feature 추출 (96개) → 저성능 피처 21개 제거 → 75개 사용
-    ↓
-train_korea.csv / test_korea.csv 생성
-    ↓
-LightGBM 학습 (GridSearchCV + EarlyStopping) → models/lgbm_korea/ 저장
-
-[추론 - 백엔드에서 run_full_pipeline() 호출]
-0단계: DB 정책 조회 (policy_provider) — 백엔드 DB 화이트/블랙리스트
-    ↓ (미매칭 시)
-1단계: 한국 공식 suffix 확인 (go.kr / or.kr / ac.kr / re.kr) — 즉시 정상 판정
-    ↓ (미매칭 시)
-2단계: LightGBM 모델 예측 → 피싱 확률 산출
-    ↓
-3단계: 규칙 보정 (url_risk_rules) — 신뢰 호스트 / 브랜드 사칭 탐지
-    ↓
-4단계: 유사 도메인 탐지 (domain_similarity) — Levenshtein 유사도
-    ↓
-5단계: Safety Score 산출 (0~100점) → url_score 변환 → 백엔드 반환
-
-[자동 재학습 - retrain_pipeline.py]
-백엔드 스케줄러가 매일 실행 → 조건 체크 → 재학습 → 성능 검증 → 모델 교체
+```bash
+cd backend
+python -m venv .venv
+.venv\Scripts\activate
 ```
 
-```python
-match_policy(db, url)
-whitelist / blacklist 즉시 반환
+<br>
+
+### 3단계 : 라이브러리 설치 + AI 파이프라인 실행
+
+`data/sources` 다운로드 전 `data/README.md` 확인 필수
+
+**방법 1 : 자동 실행 (권장)**
+
+`SafeLink2026/backend/` 에서 실행
+
+```bash
+python run_pipeline.py
+```
+
+**방법 2 : 수동 실행**
+
+`SafeLink2026/backend/` 에서 순서대로 실행
+
+```bash
+# 라이브러리 설치
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 화이트/블랙리스트 생성
+python make_lists.py
+
+# 학습 데이터셋 생성
+python build_binary_dataset_new.py \
+  --data-dir data/sources \
+  --combined-csv data/combined_binary_urls_new.csv \
+  --curated-legit-csv data/legit_curated_urls.csv \
+  --split-mode group \
+  --split-search-trials 220 \
+  --hard-negative-per-group 240 \
+  --hard-positive-per-group 220 \
+  --log-level INFO
+
+# Korea 피쳐 추가
+python analysis/add_features.py
+
+# LightGBM 모델 학습
+python train_lgbm.py
+```
+
+<br>
+
+### 4단계 : .env 파일 생성
+
+`backend/backend/.env` 위치에 파일 생성
+
+```
+SafeLink2026/
+ └ backend/
+    └ backend/
+       ├ app/
+       ├ migrations/
+       └ .env
+```
+
+아래 내용을 참고해 로컬 환경에 맞게 값 입력
+
+```
+DATABASE_URL=postgresql://DB유저명:DB비밀번호@localhost:5432/DB이름
+SECRET_KEY=임의문자열
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=1440
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your-email@gmail.com
+SMTP_PASSWORD=앱비밀번호(공백제거)
+EMAIL_FROM=your-email@gmail.com
+
+REPORT_SCHEDULE_HOUR=9
+REPORT_SCHEDULE_MINUTE=0
+REPORT_RECENT_SCAN_LIMIT=5
+
+SAFE_BROWSING_ENABLED=true
+SAFE_BROWSING_API_KEY=구글클라우드발급키
+SAFE_BROWSING_TIMEOUT=3
+SAFE_BROWSING_CLIENT_ID=safelink
+SAFE_BROWSING_CLIENT_VERSION=1.0
+
+GROQ_API_KEY=groq발급키
+GROQ_MODEL=llama-3.3-70b-versatile
+GROQ_REPORT_ENABLED=true
+```
+
+**직접 수정해야 하는 항목**
+
+| 항목 | 해야 할 일 |
+| --- | --- |
+| `DATABASE_URL` | DB 유저명 / 비밀번호 / DB이름 수정 |
+| `SECRET_KEY` | 임의 문자열로 교체 |
+| `SMTP_USER` / `EMAIL_FROM` | 본인 Gmail 주소 입력 |
+| `SMTP_PASSWORD` | Gmail 앱 비밀번호 발급 후 입력 |
+| `SAFE_BROWSING_API_KEY` | Google Cloud에서 발급 후 입력 |
+| `GROQ_API_KEY` | console.groq.com에서 발급 후 입력 |
+
+<br>
+
+### 5단계 : safelink 데이터베이스 생성
+
+PostgreSQL 설치 후 환경변수에 PostgreSQL bin 경로 등록 필요. 환경에 따라 utf-8 인코딩 에러가 발생할 수 있음.
+
+```bash
+# 초기 1회만 실행
+psql -U postgres -c "CREATE DATABASE safelink;"
+```
+
+생성 후 테이블 목록 확인
+
+```bash
+psql -U postgres
+\c safelink
+\dt
+```
+
+<br>
+
+### 6단계 : CSV import
+
+`SafeLink2026/backend/backend/` 폴더에서 실행
+
+```bash
+python import_csv_policies.py
+```
+
+정상 결과
+
+```
+=== Import Start ===
+[OK] tables created or already exist
+[OK] admin user created
+[DONE] blacklist.csv → created=43767, skipped=0
+[DONE] whitelist.csv → created=245711, skipped=0
+[OK] cache cleared
+=== Import Finished ===
+```
+
+<br>
+
+### 7단계 : 서버 실행
+
+`SafeLink2026/backend/backend/` 폴더에서 실행
+
+```bash
+run
+```
+
+또는
+
+```bash
+python -m uvicorn app.main:app --reload
+```
+
+접속 주소
+
+- http://127.0.0.1:8001 → 404 (정상)
+- http://127.0.0.1:8001/docs → 200 (API 문서)
+
