@@ -5,7 +5,6 @@
 ```bash
 git clone https://github.com/simcap2026/SafeLink2026.git
 cd SafeLink2026
-git checkout -b feature/ai-be-integration origin/feature/ai-be-integration
 ```
 
 <br>
