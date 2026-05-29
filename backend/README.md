@@ -89,7 +89,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES=1440
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
-SMTP_PASSWORD=앱비밀번호(공백제거)
+SMTP_PASSWORD=앱비밀번호
 EMAIL_FROM=your-email@gmail.com
 
 REPORT_SCHEDULE_HOUR=9
