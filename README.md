@@ -9,8 +9,6 @@
 ### 팀원
 
 **경기대학교 AI컴퓨터공학부 컴퓨터공학전공**
-<br>
-[고도영](https://github.com/rhehdud)
 <br> 
 [김민영](https://github.com/ulwozlo)
 <br> 
@@ -19,6 +17,8 @@
 <br>
 
 **경기대학교 AI컴퓨터공학부 인공지능전공**
+<br>
+[고도영](https://github.com/rhehdud)
 <br>
 [장수민](https://github.com/1ongevitymin) 
 <br>
