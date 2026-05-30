@@ -9,8 +9,6 @@
 ### 팀원
 
 **경기대학교 AI컴퓨터공학부 컴퓨터공학전공**
-<br>
-[고도영](https://github.com/rhehdud)
 <br> 
 [김민영](https://github.com/ulwozlo)
 <br> 
@@ -19,6 +17,8 @@
 <br>
 
 **경기대학교 AI컴퓨터공학부 인공지능전공**
+<br>
+[고도영](https://github.com/rhehdud)
 <br>
 [장수민](https://github.com/1ongevitymin) 
 <br>
@@ -40,7 +40,7 @@
 | --- | --- |
 | 수동 URL 검사 | 의심 URL을 직접 입력하여 즉시 피싱 여부 분석 |
 | 실시간 탐지 | 크롬/Edge 확장 프로그램으로 현재 방문 페이지 자동 분석 |
-| 2단계 분석 엔진 | URL 구조 AI 분석 (url_score 0~60) + HTML 규칙 기반 분석 (html_score 0~40) |
+| 2단계 분석 엔진 | URL 구조 AI 분석 (url_score 0 ~ 60) + HTML 규칙 기반 분석 (html_score 0 ~ 40) |
 | 위험 등급 판정 | `final_score = 100 − (url_score + html_score)` 로 SAFE / CAUTION / WARNING / DANGER 4단계 판정 |
 | 경보 및 리포트 | 위험 탐지 시 이메일 즉시 경보 + 주기적 보안 통계 리포트 발송 |
 | 검사 이력 대시보드 | 검사 기록, 위험 탐지 통계, Safety Score 추이 시각화 |
