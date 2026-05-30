@@ -181,3 +181,19 @@ python -m uvicorn app.main:app --reload
 - http://127.0.0.1:8001 → 404 (정상)
 - http://127.0.0.1:8001/docs → 200 (API 문서)
 
+<br>
+
+### 8단계 : 관리자 계정 생성
+
+**회원가입 후 DB에서 권한 부여**
+
+먼저 일반 회원가입으로 계정을 생성한 뒤 psql에서 실행
+
+```bash
+psql -U postgres
+\c safelink
+```
+
+```sql
+UPDATE users SET is_admin = true WHERE email = '본인이메일@example.com';
+```
