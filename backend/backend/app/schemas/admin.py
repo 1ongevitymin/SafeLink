@@ -65,7 +65,7 @@ class AdminScanItem(BaseModel):
     normalized_url: str
     prediction_label: str
     risk_score: float
-    user_id: int
+    user_id: Optional[int] = None   # int → Optional[int]
     created_at: datetime
 
     class Config:
