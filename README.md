@@ -26,7 +26,7 @@ URL과 페이지 내용을 분석해 위험도를 알려 주는 **AI 기반 피�
 ![React](https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![Chrome Extension](https://img.shields.io/badge/Manifest%20V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Chrome Extension](docs/images/badges/manifest-v3.svg)
 
 **Backend**<br>
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
@@ -37,10 +37,10 @@ URL과 페이지 내용을 분석해 위험도를 알려 주는 **AI 기반 피�
 **AI / 분석**<br>
 ![LightGBM](https://img.shields.io/badge/LightGBM-2E7D32?style=for-the-badge)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
-![BeautifulSoup](https://img.shields.io/badge/BeautifulSoup-444444?style=for-the-badge)
+![BeautifulSoup](docs/images/badges/beautifulsoup.svg)
 
 **외부 서비스**<br>
-![Safe Browsing](https://img.shields.io/badge/Google%20Safe%20Browsing-4285F4?style=for-the-badge&logo=google&logoColor=white)
+![Safe Browsing](docs/images/badges/safe-browsing.svg)
 ![Groq](https://img.shields.io/badge/Groq-F55036?style=for-the-badge)
 ![Gmail SMTP](https://img.shields.io/badge/Gmail%20SMTP-EA4335?style=for-the-badge&logo=gmail&logoColor=white)
 
