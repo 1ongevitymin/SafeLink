@@ -1,4 +1,4 @@
-# SafeLink
+<h1><img src="frontend/src/assets/safelink-logo.png" alt="SafeLink" width="80" align="middle"> SafeLink</h1>
 
 경기대학교 2026년도 1학기 AI컴퓨터공학부심화캡스톤디자인
 <br>
